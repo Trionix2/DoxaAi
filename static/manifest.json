@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Doxa-Ai",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Doxa AI",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "/"
+}

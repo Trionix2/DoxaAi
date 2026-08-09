@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Doxa AI - Welcome</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbase: '#131314',
+                        darksurface: '#1e1f20',
+                        darkhover: '#282a2c',
+                        purpleaccent: '#a855f7'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            background-color: #131314;
+            color: #e3e3e3;
+            font-family: 'Inter', sans-serif;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #matrix-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.18;
+            pointer-events: none;
+        }
+
+        .hub-3D-container {
+            perspective: 1000px;
+        }
+
+        @keyframes spin3D {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+            20% { transform: rotateX(360deg) rotateY(180deg) rotateZ(90deg) scale(1.15); }
+            40% { transform: rotateX(720deg) rotateY(360deg) rotateZ(180deg) scale(1); }
+            100% { transform: rotateX(720deg) rotateY(360deg) rotateZ(180deg) scale(1); }
+        }
+
+        .timed-spin-3d {
+            animation: spin3D 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            transform-style: preserve-3d;
+            display: inline-block;
+            filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.5));
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .purpose-card {
+            transition: all 0.2s ease;
+        }
+        .purpose-card.selected {
+            border-color: #a855f7;
+            background-color: #282a2c;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="relative z-10 w-full max-w-sm mx-3 sm:max-w-md bg-[#1e1f20]/95 backdrop-blur-2xl border border-slate-800 p-6 sm:p-8 shadow-2xl animate-fade-in">
+        
+        <div class="flex flex-col items-center text-center mb-5">
+            <div class="hub-3D-container mb-2">
+                <div class="text-purple-400 text-4xl sm:text-5xl timed-spin-3d">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                </div>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white uppercase tracking-widest font-mono">Welcome to Doxa AI</h1>
+            <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Select your primary workspace objective to proceed</p>
+        </div>
+
+        <!-- 4 Purpose Options Grid -->
+        <div class="grid grid-cols-2 gap-2.5 mb-5">
+            <div onclick="selectPurpose(this, 'stem')" class="purpose-card cursor-pointer bg-[#131314] border border-slate-800 p-3 flex flex-col items-center text-center selected">
+                <i class="fa-solid fa-atom text-purple-400 text-sm mb-1.5"></i>
+                <span class="text-[11px] font-mono text-slate-200 font-semibold">STEM Learning</span>
+            </div>
+            <div onclick="selectPurpose(this, 'dev')" class="purpose-card cursor-pointer bg-[#131314] border border-slate-800 p-3 flex flex-col items-center text-center">
+                <i class="fa-solid fa-code text-purple-400 text-sm mb-1.5"></i>
+                <span class="text-[11px] font-mono text-slate-200 font-semibold">Code & Dev</span>
+            </div>
+            <div onclick="selectPurpose(this, 'research')" class="purpose-card cursor-pointer bg-[#131314] border border-slate-800 p-3 flex flex-col items-center text-center">
+                <i class="fa-solid fa-brain text-purple-400 text-sm mb-1.5"></i>
+                <span class="text-[11px] font-mono text-slate-200 font-semibold">Deep Research</span>
+            </div>
+            <div onclick="selectPurpose(this, 'general')" class="purpose-card cursor-pointer bg-[#131314] border border-slate-800 p-3 flex flex-col items-center text-center">
+                <i class="fa-solid fa-terminal text-purple-400 text-sm mb-1.5"></i>
+                <span class="text-[11px] font-mono text-slate-200 font-semibold">General AI</span>
+            </div>
+        </div>
+
+        <button type="button" onclick="proceedToLogin()" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-3 text-xs font-semibold uppercase tracking-widest transition-all shadow-lg font-mono flex items-center justify-center gap-2">
+            <span>Get Started</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+
+        <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-500">
+            <span>First-Time Setup</span>
+            <span>v2.6.4</span>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Canvas Background Script
+        const canvas = document.getElementById("matrix-canvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const chars = "DOXA0123456789ABCDEF<>/\\{}[]*#$@";
+        const fontSize = 14;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(19, 19, 20, 0.1)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#a855f7"; 
+            ctx.font = fontSize + "px 'JetBrains Mono', monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 45);
+
+        let selectedObjective = "stem";
+
+        function selectPurpose(element, objective) {
+            document.querySelectorAll('.purpose-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedObjective = objective;
+        }
+
+        function proceedToLogin() {
+            // Save user preference
+            localStorage.setItem("doxa_user_objective", selectedObjective);
+            // Mark that they have seen the welcome page
+            localStorage.setItem("doxa_welcomed", "true");
+            
+            // Redirect to your login/auth page (e.g. login.html)
+            window.location.href = "login"; 
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+body {
+    background-color: #131314;
+    color: #e3e3e3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: background-color 0.3s ease;
+}
+
+/* Smooth Fade and Slide Animations for Chat Bubbles & Elements */
+@keyframes fadeInSlide {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeInSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 3D Perspective and Multi-Axis Smooth Rotation (Spins 3s, Stops, Repeats) */
+.hub-3D-container {
+    perspective: 1000px;
+}
+
+@keyframes spin3DWithPause {
+    0% {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+    }
+    15% {
+        transform: rotateX(360deg) rotateY(180deg) rotateZ(90deg) scale(1.12);
+    }
+    30% {
+        transform: rotateX(720deg) rotateY(360deg) rotateZ(180deg) scale(1);
+    }
+    30.001%, 100% {
+        transform: rotateX(720deg) rotateY(360deg) rotateZ(180deg) scale(1);
+    }
+}
+
+.timed-spin-3d {
+    animation: spin3DWithPause 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    transform-style: preserve-3d;
+    display: inline-block;
+    filter: drop-shadow(0 12px 20px rgba(168, 85, 247, 0.35));
+    transition: transform 0.3s ease;
+}
+
+/* Dropdown Menu Fade/Scale Transition */
+#active-dropdown {
+    animation: fadeInSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform-origin: top right;
+}
+
+/* Elegant Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #333537;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #4a4d52;
+}
+
+/* Gemini-style Markdown Typography & Spacing */
+.markdown-body {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #e3e3e3;
+    word-break: break-word;
+}
+
+.markdown-body p {
+    margin-bottom: 1rem;
+}
+
+.markdown-body p:last-child {
+    margin-bottom: 0;
+}
+
+.markdown-body h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+}
+
+.markdown-body h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.markdown-body ul, .markdown-body ol {
+    margin-top: 0.75rem;
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+}
+
+.markdown-body ul {
+    list-style-type: disc;
+}
+
+.markdown-body ol {
+    list-style-type: decimal;
+}
+
+.markdown-body li {
+    margin-bottom: 0.5rem;
+}
+
+.markdown-body strong {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.markdown-body code {
+    background-color: #282a2c;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    color: #a855f7;
+}
+
+.markdown-body pre {
+    background-color: #1e1f20;
+    border: 1px solid #333537;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+.markdown-body pre code {
+    background-color: transparent;
+    padding: 0;
+    color: #e3e3e3;
+}
+
+/* AI Thinking Dots Animation */
+@keyframes randomDrift1 {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(6px, -8px) scale(1.2); }
+    66% { transform: translate(-4px, 5px) scale(0.8); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes randomDrift2 {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-7px, 6px) scale(0.9); }
+    66% { transform: translate(5px, -6px) scale(1.3); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes randomDrift3 {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(5px, 7px) scale(1.1); }
+    66% { transform: translate(-6px, -4px) scale(0.9); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+
+.animate-random-drift-1 {
+    animation: randomDrift1 1.8s ease-in-out infinite;
+}
+
+.animate-random-drift-2 {
+    animation: randomDrift2 2.2s ease-in-out infinite;
+}
+
+.animate-random-drift-3 {
+    animation: randomDrift3 1.5s ease-in-out infinite;
+}

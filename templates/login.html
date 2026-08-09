@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Doxa AI - Authentication</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbase: '#131314',
+                        darksurface: '#1e1f20',
+                        darkhover: '#282a2c',
+                        purpleaccent: '#a855f7'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            background-color: #131314;
+            color: #e3e3e3;
+            font-family: 'Inter', sans-serif;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #matrix-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.18;
+            pointer-events: none;
+        }
+
+        .hub-3D-container {
+            perspective: 1000px;
+        }
+
+        @keyframes spin3D {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+            20% { transform: rotateX(360deg) rotateY(180deg) rotateZ(90deg) scale(1.15); }
+            40% { transform: rotateX(720deg) rotateY(360deg) rotateZ(180deg) scale(1); }
+            100% { transform: rotateX(720deg) rotateY(360deg) rotateZ(180deg) scale(1); }
+        }
+
+        .timed-spin-3d {
+            animation: spin3D 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            transform-style: preserve-3d;
+            display: inline-block;
+            filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.5));
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        /* Custom Font for Placeholders */
+        input::placeholder {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="relative z-10 w-full max-w-sm mx-3 sm:max-w-md bg-[#1e1f20]/95 backdrop-blur-2xl border border-slate-800 p-6 sm:p-8 shadow-2xl animate-fade-in">
+        
+        <!-- Back Button (Hidden by default, shown during verification) -->
+        <button id="back-btn" type="button" onclick="resetToRegister()" class="absolute top-4 left-4 text-slate-400 hover:text-white transition-all hidden items-center gap-1.5 text-xs font-mono">
+            <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+
+        <div class="flex flex-col items-center text-center mb-5">
+            <div class="hub-3D-container mb-2">
+                <div class="text-purple-400 text-4xl sm:text-5xl timed-spin-3d">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                </div>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white uppercase tracking-widest font-mono">Doxa AI Core</h1>
+            <p id="form-subtitle" class="text-[11px] sm:text-xs text-slate-400 mt-1">Authenticate to establish connection workspace</p>
+        </div>
+
+        <div id="auth-tabs" class="grid grid-cols-2 gap-1 bg-[#131314] p-1 mb-5 border border-slate-800">
+            <button id="tab-login" type="button" onclick="switchMode('login')" class="py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white bg-[#282a2c] transition-all">Sign In</button>
+            <button id="tab-register" type="button" onclick="switchMode('register')" class="py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white transition-all">Register</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-3 sm:space-y-4">
+            
+            <div id="field-name" class="space-y-1 hidden">
+                <label class="text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-wider">Full Name</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                        <i class="fa-solid fa-user text-xs"></i>
+                    </span>
+                    <input type="text" id="input-name" placeholder="Alex Turner" class="w-full bg-[#131314] text-slate-200 text-xs pl-9 pr-3 py-2.5 sm:py-3 border border-slate-800 focus:outline-none focus:border-purple-500 transition-all font-mono">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label id="label-username" class="text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-wider">Email Address</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                        <i id="icon-username" class="fa-solid fa-at text-xs"></i>
+                    </span>
+                    <input type="email" id="input-username" required placeholder="alex.turner@doxa.ai" class="w-full bg-[#131314] text-slate-200 text-xs pl-9 pr-3 py-2.5 sm:py-3 border border-slate-800 focus:outline-none focus:border-purple-500 transition-all font-mono">
+                </div>
+            </div>
+
+            <div class="space-y-1" id="field-password-container">
+                <label class="text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-wider">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                        <i class="fa-solid fa-lock text-xs"></i>
+                    </span>
+                    <input type="password" id="input-password" required placeholder="••••••••••••" class="w-full bg-[#131314] text-slate-200 text-xs pl-9 pr-3 py-2.5 sm:py-3 border border-slate-800 focus:outline-none focus:border-purple-500 transition-all font-mono">
+                </div>
+            </div>
+
+            <div id="field-verify" class="space-y-1 hidden">
+                <label class="text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-wider">Verify Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                        <i class="fa-solid fa-shield-check text-xs"></i>
+                    </span>
+                    <input type="password" id="input-verify" placeholder="••••••••••••" class="w-full bg-[#131314] text-slate-200 text-xs pl-9 pr-3 py-2.5 sm:py-3 border border-slate-800 focus:outline-none focus:border-purple-500 transition-all font-mono">
+                </div>
+            </div>
+
+            <p id="error-msg" class="text-xs text-red-400 font-mono text-center hidden"></p>
+
+            <button type="submit" id="submit-btn" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-3 text-xs font-semibold uppercase tracking-widest transition-all shadow-lg font-mono flex items-center justify-center gap-2 mt-2">
+                <span id="btn-text">Establish Session</span>
+                <i class="fa-solid fa-terminal text-xs" id="btn-icon"></i>
+            </button>
+        </form>
+
+        <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-500">
+            <span>Doxa Core Engine</span>
+            <span>v2.6.4</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("matrix-canvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const chars = "DOXA0123456789ABCDEF<>/\\{}[]*#$@";
+        const fontSize = 14;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(19, 19, 20, 0.1)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#a855f7"; 
+            ctx.font = fontSize + "px 'JetBrains Mono', monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 45);
+
+        let isRegisterMode = false;
+        let pendingVerification = false;
+        let pendingUserData = {};
+
+        function switchMode(mode) {
+            if (pendingVerification) return;
+            const fieldName = document.getElementById("field-name");
+            const fieldVerify = document.getElementById("field-verify");
+            const tabLogin = document.getElementById("tab-login");
+            const tabRegister = document.getElementById("tab-register");
+            const submitBtnText = document.getElementById("btn-text");
+            const subtitle = document.getElementById("form-subtitle");
+            const errorMsg = document.getElementById("error-msg");
+
+            errorMsg.classList.add("hidden");
+
+            if (mode === 'register') {
+                isRegisterMode = true;
+                fieldName.classList.remove("hidden");
+                fieldVerify.classList.remove("hidden");
+                tabRegister.className = "py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white bg-[#282a2c] transition-all";
+                tabLogin.className = "py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white transition-all";
+                submitBtnText.innerText = "Initialize Core Account";
+                subtitle.innerText = "Register credentials for custom workspace access";
+            } else {
+                isRegisterMode = false;
+                fieldName.classList.add("hidden");
+                fieldVerify.classList.add("hidden");
+                tabLogin.className = "py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white bg-[#282a2c] transition-all";
+                tabRegister.className = "py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white transition-all";
+                submitBtnText.innerText = "Establish Session";
+                subtitle.innerText = "Authenticate to establish connection workspace";
+            }
+        }
+
+        function resetToRegister() {
+            pendingVerification = false;
+            document.getElementById("back-btn").classList.add("hidden");
+            document.getElementById("field-name").classList.remove("hidden");
+            document.getElementById("field-verify").classList.remove("hidden");
+            document.getElementById("auth-tabs").classList.remove("hidden");
+            document.getElementById("field-password-container").classList.remove("hidden");
+            
+            document.getElementById("label-username").innerText = "Email Address";
+            document.getElementById("icon-username").className = "fa-solid fa-at text-xs";
+            document.getElementById("form-subtitle").innerText = "Register credentials for custom workspace access";
+            
+            const usernameInput = document.getElementById("input-username");
+            usernameInput.value = "";
+            usernameInput.placeholder = "alex.turner@doxa.ai";
+            usernameInput.type = "email";
+            
+            document.getElementById("btn-text").innerText = "Initialize Core Account";
+            document.getElementById("error-msg").classList.add("hidden");
+        }
+
+        async function handleAuth(event) {
+            event.preventDefault();
+            const errorMsg = document.getElementById("error-msg");
+            const usernameInputVal = document.getElementById("input-username").value.trim();
+            const passwordInput = document.getElementById("input-password").value;
+            const submitBtn = document.getElementById("submit-btn");
+            const submitBtnText = document.getElementById("btn-text");
+
+            errorMsg.classList.add("hidden");
+
+            if (pendingVerification) {
+                const enteredCode = usernameInputVal;
+                submitBtnText.innerText = "Verifying Code...";
+                submitBtn.disabled = true;
+
+                try {
+                    const verifyResponse = await fetch("/api/verify-code", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            email: pendingUserData.email,
+                            code: enteredCode
+                        })
+                    });
+
+                    const verifyData = await verifyResponse.json();
+                    if (!verifyResponse.ok || !verifyData.success) {
+                        throw new Error(verifyData.error || "Invalid verification passcode.");
+                    }
+
+                    submitBtnText.innerText = "Saving Account Data...";
+                    const saveResponse = await fetch("/api/save-verified-user", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            email: pendingUserData.email,
+                            name: pendingUserData.name,
+                            password: pendingUserData.password
+                        })
+                    });
+
+                    const saveData = await saveResponse.json();
+                    if (saveResponse.ok && saveData.success) {
+                        localStorage.setItem("doxa_current_user", pendingUserData.name);
+                        localStorage.setItem("doxa_user_email", pendingUserData.email);
+                        localStorage.setItem("doxa_auth_token", "doxa_token_" + Date.now());
+                        
+                        window.location.replace("index");
+                    } else {
+                        throw new Error(saveData.error || "Failed to save account to database.");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    errorMsg.innerText = err.message || "Error: Verification failed.";
+                    errorMsg.classList.remove("hidden");
+                    submitBtnText.innerText = "Verify & Complete";
+                    submitBtn.disabled = false;
+                }
+                return;
+            }
+
+            if (isRegisterMode) {
+                const nameInput = document.getElementById("input-name").value.trim();
+                const verifyInput = document.getElementById("input-verify").value;
+
+                if (!nameInput) {
+                    errorMsg.innerText = "Error: Full name required.";
+                    errorMsg.classList.add("hidden");
+                    return;
+                }
+                if (passwordInput !== verifyInput) {
+                    errorMsg.innerText = "Error: Passwords do not match.";
+                    errorMsg.classList.remove("hidden");
+                    return;
+                }
+
+                pendingUserData = { name: nameInput, email: usernameInputVal, password: passwordInput };
+
+                submitBtnText.innerText = "Sending Verification Code...";
+                submitBtn.disabled = true;
+
+                try {
+                    const response = await fetch("/api/send-code", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            email: usernameInputVal,
+                            name: nameInput
+                        })
+                    });
+
+                    const resData = await response.json();
+                    if (response.ok && resData.success) {
+                        pendingVerification = true;
+                        document.getElementById("back-btn").classList.remove("hidden");
+                        document.getElementById("field-name").classList.add("hidden");
+                        document.getElementById("field-verify").classList.add("hidden");
+                        document.getElementById("auth-tabs").classList.add("hidden");
+                        document.getElementById("field-password-container").classList.add("hidden");
+                        
+                        document.getElementById("label-username").innerText = "Verification Code";
+                        document.getElementById("icon-username").className = "fa-solid fa-key text-xs";
+                        document.getElementById("form-subtitle").innerText = "Enter 6-digit passcode sent to " + usernameInputVal;
+                        
+                        const codeInput = document.getElementById("input-username");
+                        codeInput.value = "";
+                        codeInput.type = "text";
+                        codeInput.placeholder = "Enter 6-digit code";
+                        
+                        submitBtnText.innerText = "Verify & Complete";
+                        submitBtn.disabled = false;
+                    } else {
+                        throw new Error(resData.error || "Failed to dispatch email verification.");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    errorMsg.innerText = "Connection Error: Check if Flask server is running.";
+                    errorMsg.classList.remove("hidden");
+                    submitBtnText.innerText = "Initialize Core Account";
+                    submitBtn.disabled = false;
+                }
+
+            } else {
+                submitBtnText.innerText = "Validating Account...";
+                submitBtn.disabled = true;
+
+                try {
+                    const response = await fetch("/api/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: usernameInputVal, password: passwordInput })
+                    });
+
+                    const resData = await response.json(); // Fixed syntax error here
+
+                    if (!response.ok || !resData.success) {
+                        errorMsg.innerText = resData.error || "Error: Account not found. Please Sign up first.";
+                        errorMsg.classList.remove("hidden");
+                        submitBtnText.innerText = "Establish Session";
+                        submitBtn.disabled = false;
+                        return;
+                    }
+
+                    localStorage.setItem("doxa_current_user", resData.name || usernameInputVal.split('@')[0]);
+                    localStorage.setItem("doxa_user_email", usernameInputVal);
+                    localStorage.setItem("doxa_auth_token", "doxa_token_" + Date.now());
+                    window.location.replace("index");
+
+                } catch (err) {
+                    console.error(err);
+                    errorMsg.innerText = "Error: Account not found or backend offline.";
+                    errorMsg.classList.remove("hidden");
+                    submitBtnText.innerText = "Establish Session";
+                    submitBtn.disabled = false;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

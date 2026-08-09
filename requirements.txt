@@ -1,0 +1,6 @@
+Flask
+flask-cors
+supabase
+google-genai
+openai
+gunicorn
