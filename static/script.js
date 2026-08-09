@@ -31,12 +31,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const hubSpinner = document.getElementById("hub-spinner");
 
     // Enforce smooth structural overflow properties and flex alignment on chat stream
+// Enforce smooth structural overflow properties and flex alignment on chat stream
     if (chatStream) {
         chatStream.style.overflowY = "auto";
         chatStream.style.overflowX = "hidden";
         chatStream.style.display = "flex";
         chatStream.style.flexDirection = "column";
-        chatStream.style.justifyContent = "flex-start";
+        chatStream.style.justifyContent = "center"; // Centered vertically until messages fill it up
+    
     }
 
     // ==========================================
