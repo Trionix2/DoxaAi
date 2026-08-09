@@ -71,6 +71,18 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #4a4d52;
 }
+/* Hide scrollbar for Chrome, Safari, and Opera */
+#chat-stream::-webkit-scrollbar,
+.sidebar-scroll::-webkit-scrollbar {
+    display: none !important;
+}
+
+/* Hide scrollbar for IE, Edge, and Firefox */
+#chat-stream,
+.sidebar-scroll {
+    -ms-overflow-style: none !important;  /* IE and Edge */
+    scrollbar-width: none !important;  /* Firefox */
+}
 
 /* Gemini-style Markdown Typography & Spacing */
 .markdown-body {
