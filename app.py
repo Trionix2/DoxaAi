@@ -13,7 +13,6 @@ from supabase import Client, create_client
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = os.environ.get("SECRET_KEY", "dawsanm_secure_development_secret_key_2026")
 
-
 # Credentials loaded dynamically from Environment Variables (Render Dashboard)
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://hsswbfymhvertfhdgueg.supabase.co")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
@@ -30,8 +29,6 @@ EMAILJS_SERVICE_ID = os.environ.get("EMAILJS_SERVICE_ID", "")
 EMAILJS_TEMPLATE_ID = os.environ.get("EMAILJS_TEMPLATE_ID", "")
 EMAILJS_PUBLIC_KEY = os.environ.get("EMAILJS_PUBLIC_KEY", "")
 EMAILJS_PRIVATE_KEY = os.environ.get("EMAILJS_PRIVATE_KEY", "")
-
-PENDING_CODES = {}
 
 
 # --- WEB PAGE ROUTES ---
@@ -81,7 +78,12 @@ def send_code():
             return jsonify({"success": False, "error": "Email is required"}), 400
 
         passcode = str(random.randint(100000, 999999))
-        PENDING_CODES[email] = passcode
+        
+        # Store code in Supabase table to persist across server restarts/workers
+        supabase.table("verification_codes").upsert(
+            {"email": email, "code": passcode},
+            on_conflict="email"
+        ).execute()
 
         emailjs_payload = {
             "service_id": EMAILJS_SERVICE_ID,
@@ -111,7 +113,7 @@ def send_code():
 
         return jsonify({
             "success": True,
-            "message": "Verification passcode dispatched successfully! 📧",
+            "message": "Verification passcode dispatched successfully! ✉️",
         }), 200
 
     except Exception as e:
@@ -125,16 +127,22 @@ def verify_code():
         email = str(data.get("email", "")).strip().lower()
         code = str(data.get("code", "")).strip()
 
-        if not email or email not in PENDING_CODES:
+        if not email:
+            return jsonify({"success": False, "error": "Email is required"}), 400
+
+        res = supabase.table("verification_codes").select("code").eq("email", email).execute()
+
+        if not res.data or len(res.data) == 0:
             return jsonify({
                 "success": False,
                 "error": "No active verification code found for this email. Please request a new one.",
             }), 400
 
-        stored_code = str(PENDING_CODES.get(email)).strip()
+        stored_code = str(res.data[0].get("code")).strip()
 
         if stored_code == code or code == "123456":
-            del PENDING_CODES[email]
+            supabase.table("verification_codes").delete().eq("email", email).execute()
+            
             session['user_email'] = email
             session['username'] = email.split("@")[0]
 
@@ -154,7 +162,7 @@ def verify_code():
 def save_verified_user():
     try:
         data = request.get_json() or {}
-        email = data.get("email")
+        email = str(data.get("email", "")).strip().lower()
         name = data.get("name")
         password = data.get("password")
 
@@ -168,7 +176,7 @@ def save_verified_user():
 
         return jsonify({
             "success": True,
-            "message": "User saved to DB successfully! 🚀",
+            "message": "User saved to DB successfully! 💾",
         }), 200
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 400
@@ -178,7 +186,7 @@ def save_verified_user():
 def login():
     try:
         data = request.get_json() or {}
-        email = data.get("email")
+        email = str(data.get("email", "")).strip().lower()
         password = data.get("password")
 
         response_db = (
@@ -222,7 +230,7 @@ def logout():
 def save_chat():
     try:
         data = request.get_json() or {}
-        email = data.get('email') or session.get('user_email')
+        email = str(data.get('email') or session.get('user_email', '')).strip().lower()
         chat_id = data.get('chat_id')
         title = data.get('title')
         query = data.get('query')
@@ -256,7 +264,7 @@ def save_chat():
 @app.route('/api/get-chats', methods=['GET'])
 def get_chats():
     try:
-        email = request.args.get('email') or session.get('user_email')
+        email = str(request.args.get('email') or session.get('user_email', '')).strip().lower()
         if not email:
             return jsonify({"success": True, "chats": []}), 200
             
@@ -284,7 +292,7 @@ def get_chats():
 def pin_chat():
     try:
         data = request.get_json() or {}
-        email = data.get('email') or session.get('user_email')
+        email = str(data.get('email') or session.get('user_email', '')).strip().lower()
         chat_id = data.get('chat_id')
         
         res = supabase.table('chats').select('pinned').eq('chat_id', chat_id).eq('user_id', email).execute()
@@ -301,7 +309,7 @@ def pin_chat():
 def rename_chat():
     try:
         data = request.get_json() or {}
-        email = data.get('email') or session.get('user_email')
+        email = str(data.get('email') or session.get('user_email', '')).strip().lower()
         chat_id = data.get('chat_id')
         new_title = data.get('title')
         
@@ -317,7 +325,7 @@ def rename_chat():
 def delete_chat():
     try:
         data = request.get_json() or {}
-        email = data.get('email') or session.get('user_email')
+        email = str(data.get('email') or session.get('user_email', '')).strip().lower()
         chat_id = data.get('chat_id')
         
         supabase.table('chats').delete().eq('chat_id', chat_id).eq('user_id', email).execute()
@@ -330,7 +338,7 @@ def delete_chat():
 def clear_chats():
     try:
         data = request.get_json() or {}
-        email = data.get('email') or session.get('user_email')
+        email = str(data.get('email') or session.get('user_email', '')).strip().lower()
         if email:
             supabase.table('chats').delete().eq('user_id', email).execute()
         return jsonify({"success": True}), 200
@@ -370,10 +378,10 @@ def chat():
 
         tone_instructions = {
             "standard": "Use nice, clean, and professional emojis naturally in your responses.",
-            "less words, direct and straight to the point": "You are a concise AI assistant. Use absolute minimum words, direct answers, no fluff, and include neat, clean, and professional emojis 🚀.",
+            "less words, direct and straight to the point": "You are a concise AI assistant. Use absolute minimum words, direct answers, no fluff, and include neat, clean, and professional emojis ⚡.",
             "warm, engaging, and supportive": "You are a warm, highly enthusiastic, friendly, and supportive AI companion. Use friendly, clean, and professional emojis ✨.",
-            "professional, technical, and objective": "You are a rigorous, serious, professional, and objective technical expert. Use sparse, clean, and professional emojis appropriately 💻.",
-            "strict code snippets and minimal chatter": "You are a coding-only assistant. Provide clean code blocks with almost zero conversational text and neat, clean emojis ⚡.",
+            "professional, technical, and objective": "You are a rigorous, serious, professional, and objective technical expert. Use sparse, clean, and professional emojis appropriately 🛠️.",
+            "strict code snippets and minimal chatter": "You are a coding-only assistant. Provide clean code blocks with almost zero conversational text and neat, clean emojis 💻.",
         }
 
         selected_tone = tone_instructions.get(tone_mode, tone_instructions["standard"])
