@@ -30,26 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const sidebarOverlay = document.getElementById("sidebar-overlay");
     const hubSpinner = document.getElementById("hub-spinner");
 
-    // ==========================================
-    // CSS INJECTION TO HIDE SCROLLBARS GLOBALLY
-    // ==========================================
-    const scrollbarHideStyle = document.createElement("style");
-    scrollbarHideStyle.innerHTML = `
-        /* Hide scrollbar for Chrome, Safari and Opera */
-        #chat-stream::-webkit-scrollbar,
-        .sidebar-scroll::-webkit-scrollbar {
-            display: none !important;
-        }
-        /* Hide scrollbar for IE, Edge and Firefox */
-        #chat-stream,
-        .sidebar-scroll {
-            -ms-overflow-style: none !important;  /* IE and Edge */
-            scrollbar-width: none !important;  /* Firefox */
-        }
-    `;
-    document.head.appendChild(scrollbarHideStyle);
-
-    // Enforce smooth structural overflow properties on chat stream container
+    // Enforce smooth structural overflow properties and flex alignment on chat stream
     if (chatStream) {
         chatStream.style.overflowY = "auto";
         chatStream.style.overflowX = "hidden";
