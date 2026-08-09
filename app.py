@@ -12,7 +12,7 @@ from supabase import Client, create_client
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = os.environ.get("SECRET_KEY", "dawsanm_secure_development_secret_key_2026")
-CORS(app)
+
 
 # Credentials loaded dynamically from Environment Variables (Render Dashboard)
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://hsswbfymhvertfhdgueg.supabase.co")
