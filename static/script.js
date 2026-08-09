@@ -31,6 +31,34 @@ document.addEventListener("DOMContentLoaded", () => {
     const hubSpinner = document.getElementById("hub-spinner");
 
     // ==========================================
+    // CSS INJECTION TO HIDE SCROLLBARS GLOBALLY
+    // ==========================================
+    const scrollbarHideStyle = document.createElement("style");
+    scrollbarHideStyle.innerHTML = `
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        #chat-stream::-webkit-scrollbar,
+        .sidebar-scroll::-webkit-scrollbar {
+            display: none !important;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        #chat-stream,
+        .sidebar-scroll {
+            -ms-overflow-style: none !important;  /* IE and Edge */
+            scrollbar-width: none !important;  /* Firefox */
+        }
+    `;
+    document.head.appendChild(scrollbarHideStyle);
+
+    // Enforce smooth structural overflow properties on chat stream container
+    if (chatStream) {
+        chatStream.style.overflowY = "auto";
+        chatStream.style.overflowX = "hidden";
+        chatStream.style.display = "flex";
+        chatStream.style.flexDirection = "column";
+        chatStream.style.justifyContent = "flex-start";
+    }
+
+    // ==========================================
     // GEMINI-STYLE ATTACHMENT CARD PREVIEW
     // ==========================================
     let attachedFile = null;
@@ -414,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!chatStream) return;
         const msgDiv = document.createElement("div");
         msgDiv.id = msgId;
-        msgDiv.className = "animate-fade-in group relative mb-4 w-full";
+        msgDiv.className = "animate-fade-in group relative mb-6 w-full shrink-0";
 
         if (sender === "user") {
             msgDiv.innerHTML = `
@@ -546,7 +574,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const id = "loading-" + Date.now();
         const loadDiv = document.createElement("div");
         loadDiv.id = id;
-        loadDiv.className = "animate-fade-in w-full mb-4";
+        loadDiv.className = "animate-fade-in w-full mb-4 shrink-0";
         loadDiv.innerHTML = `
             <div class="flex items-start gap-3 w-full">
                 <div class="text-purple-400 text-base mt-1"><i class="fa-solid fa-circle-nodes"></i></div>
