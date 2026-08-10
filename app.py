@@ -1,6 +1,6 @@
 from datetime import datetime
 import base64
-from flask import Flask, jsonify, render_template, request, session, redirect, url_for
+from flask import Flask, jsonify, render_template, request, session, redirect, url_for, send_from_directory
 from flask_cors import CORS
 from google import genai
 from google.genai import types
@@ -31,10 +31,10 @@ EMAILJS_PUBLIC_KEY = os.environ.get("EMAILJS_PUBLIC_KEY", "")
 EMAILJS_PRIVATE_KEY = os.environ.get("EMAILJS_PRIVATE_KEY", "")
 
 
-# --- WEB PAGE ROUTES ---
+
 @app.route('/manifest.json')
 def serve_manifest():
-    return send_from_directory('.', 'manifest.json')
+    return send_from_directory('.', 'manifest.json', mimetype='application/json')
 
 @app.route("/")
 def welcome_page():
