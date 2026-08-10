@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Doxa-ai",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Doxa-ai",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "/",
+  "description": "Doxa AI is a state-of-the-art conversational and workspace assistant engineered to supercharge your productivity. Designed with a sleek, distraction-free interface, Doxa AI provides real-time answers, smart contextual reasoning, code generation with instant download and copy features, and multi-format document handling.\n\nWhether you're debugging code, exploring complex technical topics, or organizing your thoughts, Doxa AI acts as your dedicated high-performance companion. Built as a Progressive Web App (PWA), it delivers a fast, native app experience directly from your home screen—complete with offline caching, smooth speech-to-text integration, and real-time cloud synchronization."
+}
