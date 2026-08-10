@@ -11,6 +11,10 @@ import requests
 from supabase import Client, create_client
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
+
+# FIXED: Enabled explicit CORS configuration for your mobile app and domain origins
+CORS(app, resources={r"/api/*": {"origins": "*"}})
+
 app.secret_key = os.environ.get("SECRET_KEY", "dawsanm_secure_development_secret_key_2026")
 
 # Credentials loaded dynamically from Environment Variables (Render Dashboard)
