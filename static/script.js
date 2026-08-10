@@ -2,7 +2,7 @@
 // DOXA AI - MAIN SCRIPT ENGINE (SUPABASE SYNC + STT)
 // ==========================================
 
-// Global Welcome & Auth Guard (Relaxed to prevent unwanted redirect loops)
+// Global Welcome & Auth Guard
 if (!localStorage.getItem("doxa_welcomed")) {
     localStorage.setItem("doxa_welcomed", "true");
 }
@@ -17,6 +17,10 @@ if (typeof marked !== 'undefined') {
 
 document.addEventListener("DOMContentLoaded", () => {
     const inputField = document.getElementById("user-input");
+    
+    // Safety check: exit if elements don't exist (e.g. on login or other pages)
+    if (!inputField) return;
+
     const welcomeContainer = document.getElementById("welcome-container");
     const chatStream = document.getElementById("chat-stream");
     const sendBtn = document.getElementById("send-btn");
@@ -30,25 +34,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const sidebarOverlay = document.getElementById("sidebar-overlay");
     const hubSpinner = document.getElementById("hub-spinner");
 
-    // Enforce smooth structural overflow properties and flex alignment on chat stream
+    // Enforce clean stream layout matching Gemini interface style
     if (chatStream) {
         chatStream.style.overflowY = "auto";
         chatStream.style.overflowX = "hidden";
         chatStream.style.display = "flex";
         chatStream.style.flexDirection = "column";
-        chatStream.style.justifyContent = "center"; 
-        chatStream.style.alignItems = "center";
-        chatStream.style.paddingBottom = "120px"; 
+        chatStream.style.justifyContent = "flex-start"; 
+        chatStream.style.alignItems = "stretch";
+        chatStream.style.paddingBottom = "140px"; 
     }
 
-    // Fix welcome container centering matching Gemini's layout
+    // Fix welcome container centering matching Gemini layout
     if (welcomeContainer) {
         welcomeContainer.style.display = "flex";
         welcomeContainer.style.flexDirection = "column";
         welcomeContainer.style.alignItems = "center";
         welcomeContainer.style.justifyContent = "center";
         welcomeContainer.style.width = "100%";
-        welcomeContainer.style.maxWidth = "650px";
+        welcomeContainer.style.maxWidth = "700px";
         welcomeContainer.style.margin = "auto";
         welcomeContainer.style.padding = "0 20px";
     }
@@ -96,10 +100,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (inputWrapperContainer) {
         inputWrapperContainer.style.margin = "0 auto 16px auto";
         inputWrapperContainer.style.width = "100%";
-        inputWrapperContainer.style.maxWidth = "720px";
+        inputWrapperContainer.style.maxWidth = "768px";
         
         previewContainer = document.createElement("div");
-        previewContainer.className = "flex flex-wrap gap-2 px-2 pt-1 pb-2 hidden";
+        previewContainer.className = "flex flex-wrap gap-2 px-3 pt-2 pb-1 hidden";
         inputWrapperContainer.insertBefore(previewContainer, inputWrapperContainer.firstChild);
     }
 
@@ -121,23 +125,23 @@ document.addEventListener("DOMContentLoaded", () => {
         const objectURL = isImage ? URL.createObjectURL(file) : null;
 
         const card = document.createElement("div");
-        card.className = "relative group w-24 h-28 bg-[#131314] border border-slate-700/80 rounded-2xl overflow-hidden flex flex-col shadow-md animate-fade-in";
+        card.className = "relative group w-20 h-24 bg-[#131314] border border-slate-700/80 rounded-xl overflow-hidden flex flex-col shadow-md animate-fade-in";
 
         if (isImage) {
             card.innerHTML = `
-                <div class="h-16 w-full bg-black/40 overflow-hidden relative">
+                <div class="h-14 w-full bg-black/40 overflow-hidden relative">
                     <img src="${objectURL}" class="w-full h-full object-cover" />
                 </div>
-                <div class="flex-1 p-1.5 flex items-center">
+                <div class="flex-1 p-1 flex items-center">
                     <span class="text-[10px] text-slate-300 truncate w-full block text-center">${escapeHTML(file.name)}</span>
                 </div>
             `;
         } else {
             card.innerHTML = `
-                <div class="h-16 w-full bg-[#282a2c] flex items-center justify-center text-purple-400">
-                    <i class="fa-solid fa-file-lines text-2xl"></i>
+                <div class="h-14 w-full bg-[#282a2c] flex items-center justify-center text-purple-400">
+                    <span class="material-symbols-outlined text-xl">description</span>
                 </div>
-                <div class="flex-1 p-1.5 flex items-center">
+                <div class="flex-1 p-1 flex items-center">
                     <span class="text-[10px] text-slate-300 truncate w-full block text-center">${escapeHTML(file.name)}</span>
                 </div>
             `;
@@ -145,8 +149,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const removeBtn = document.createElement("button");
         removeBtn.type = "button";
-        removeBtn.className = "absolute top-1.5 right-1.5 w-6 h-6 bg-black/70 hover:bg-black text-white rounded-full flex items-center justify-center text-xs transition-colors shadow-sm";
-        removeBtn.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+        removeBtn.className = "absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-black text-white rounded-full flex items-center justify-center text-[10px] transition-colors shadow-sm";
+        removeBtn.innerHTML = `<span class="material-symbols-outlined text-xs">close</span>`;
         removeBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             clearAttachedFile();
@@ -175,12 +179,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const sidebarUsernameEl = document.getElementById("sidebar-username");
     const sidebarAvatarEl = document.getElementById("sidebar-avatar-initial");
 
-    if (sidebarUsernameEl) {
-        sidebarUsernameEl.innerText = currentUser;
-    }
-    if (sidebarAvatarEl) {
-        sidebarAvatarEl.innerText = currentUser.charAt(0).toUpperCase();
-    }
+    if (sidebarUsernameEl) sidebarUsernameEl.innerText = currentUser;
+    if (sidebarAvatarEl) sidebarAvatarEl.innerText = currentUser.charAt(0).toUpperCase();
 
     loadChatHistory();
 
@@ -211,7 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     chatStream.innerHTML = "";
                     chatStream.classList.add("hidden");
                     chatStream.style.opacity = "1";
-                    chatStream.style.justifyContent = "center";
                 }, 200);
             }
             if (welcomeContainer) {
@@ -269,7 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (inputField) {
         inputField.addEventListener("input", function() {
             this.style.height = "auto";
-            this.style.height = Math.min(this.scrollHeight, 128) + "px";
+            this.style.height = Math.min(this.scrollHeight, 140) + "px";
         });
     }
 
@@ -304,12 +303,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 welcomeContainer.style.opacity = "1";
                 if (chatStream) {
                     chatStream.classList.remove("hidden");
-                    chatStream.style.justifyContent = "flex-start";
                 }
             }, 200);
         } else if (chatStream) {
             chatStream.classList.remove("hidden");
-            chatStream.style.justifyContent = "flex-start";
         }
 
         if (messageIdToReplace) {
@@ -384,18 +381,16 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const wrapper = document.createElement('div');
-            wrapper.className = 'code-wrapper';
-            wrapper.style.cssText = 'margin: 16px 0; border-radius: 12px; overflow: hidden; background: #1e1e2f; border: 1px solid #333;';
+            wrapper.className = 'code-wrapper my-3 rounded-xl overflow-hidden bg-[#1e1e2f] border border-slate-700/80';
 
             const header = document.createElement('div');
-            header.className = 'code-header';
-            header.style.cssText = 'display: flex; justify-content: space-between; align-items: center; background: #282838; padding: 8px 16px; color: #aaa; font-size: 13px; font-family: monospace;';
+            header.className = 'code-header flex justify-between items-center bg-[#282838] px-4 py-2 text-slate-400 font-mono text-xs';
 
             const langSpan = document.createElement('span');
             langSpan.innerText = lang;
 
             const btnGroup = document.createElement('div');
-            btnGroup.style.cssText = 'display: flex; gap: 8px; align-items: center;';
+            btnGroup.className = 'flex items-center gap-2';
 
             const downloadBtn = document.createElement('button');
             downloadBtn.type = 'button';
@@ -446,6 +441,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!chatStream) return;
         const msgDiv = document.createElement("div");
         msgDiv.id = msgId;
+        // Exact Gemini style: constrained width, centered stream layout matching screenshot design
         msgDiv.className = "animate-fade-in group relative mb-6 w-full max-w-3xl mx-auto px-4 shrink-0";
 
         if (sender === "user") {
@@ -477,9 +473,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? DOMPurify.sanitize(marked.parse(text)) 
                 : escapeHTML(text);
 
+            // Gemini style AI response block matching screenshot structure (icon + text layout)
             msgDiv.innerHTML = `
-                <div class="flex items-start gap-3.5 w-full">
-                    <div class="text-purple-400 text-base mt-1 shrink-0"><i class="fa-solid fa-circle-nodes"></i></div>
+                <div class="flex items-start gap-4 w-full">
+                    <div class="text-purple-400 text-lg mt-0.5 shrink-0"><i class="fa-solid fa-circle-nodes"></i></div>
                     <div class="flex-1 space-y-2 overflow-hidden">
                         <div class="text-slate-200 py-1 max-w-full text-sm leading-relaxed markdown-body">
                             ${parsedMarkdown}
@@ -513,7 +510,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         chatStream.appendChild(msgDiv);
         
-        // Only auto-scroll to bottom if user is already near the bottom (allows scrolling up freely)
         const isNearBottom = chatStream.scrollHeight - chatStream.scrollTop - chatStream.clientHeight < 150;
         if (isNearBottom || sender === "user") {
             chatStream.scrollTop = chatStream.scrollHeight;
@@ -534,7 +530,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!inputField) return;
         inputField.value = currentText;
         inputField.style.height = "auto";
-        inputField.style.height = Math.min(inputField.scrollHeight, 128) + "px";
+        inputField.style.height = Math.min(inputField.scrollHeight, 140) + "px";
         inputField.focus();
         
         const element = document.getElementById(msgId);
@@ -585,8 +581,8 @@ document.addEventListener("DOMContentLoaded", () => {
         loadDiv.id = id;
         loadDiv.className = "animate-fade-in w-full max-w-3xl mx-auto px-4 mb-4 shrink-0";
         loadDiv.innerHTML = `
-            <div class="flex items-start gap-3.5 w-full">
-                <div class="text-purple-400 text-base mt-1"><i class="fa-solid fa-circle-nodes"></i></div>
+            <div class="flex items-start gap-4 w-full">
+                <div class="text-purple-400 text-lg mt-0.5"><i class="fa-solid fa-circle-nodes"></i></div>
                 <div class="flex items-center gap-1.5 py-2">
                     <div class="w-1.5 h-1.5 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full animate-random-drift-1"></div>
                     <div class="w-1.5 h-1.5 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full animate-random-drift-2"></div>
@@ -678,7 +674,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (welcomeContainer) welcomeContainer.classList.add("hidden");
                 if (chatStream) {
                     chatStream.classList.remove("hidden");
-                    chatStream.style.justifyContent = "flex-start";
                     chatStream.innerHTML = "";
                 }
                 appendMessage(item.query, "user", (item.chat_id || item.id) + "_u");
@@ -825,17 +820,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const inputWrapper = inputField.closest(".bg-\\[\\#1e1f20\\]") || inputField.parentElement;
         if (inputWrapper) {
-            const micBtn = document.createElement("button");
-            micBtn.type = "button";
-            micBtn.id = "mic-speech-btn";
-            micBtn.title = "Use microphone";
-            micBtn.className = "p-2 text-slate-400 hover:text-white hover:bg-[#282a2c] rounded-full transition-colors flex items-center justify-center shrink-0";
-            micBtn.innerHTML = `<span class="material-symbols-outlined text-lg">mic</span>`;
+            let micBtn = document.getElementById("mic-speech-btn");
+            if (!micBtn) {
+                micBtn = document.createElement("button");
+                micBtn.type = "button";
+                micBtn.id = "mic-speech-btn";
+                micBtn.title = "Use microphone";
+                micBtn.className = "p-2 text-slate-400 hover:text-white hover:bg-[#282a2c] rounded-full transition-colors flex items-center justify-center shrink-0";
+                micBtn.innerHTML = `<span class="material-symbols-outlined text-lg">mic</span>`;
 
-            if (sendBtn && sendBtn.parentElement) {
-                sendBtn.parentElement.insertBefore(micBtn, sendBtn);
-            } else {
-                inputWrapper.appendChild(micBtn);
+                if (sendBtn && sendBtn.parentElement) {
+                    sendBtn.parentElement.insertBefore(micBtn, sendBtn);
+                } else {
+                    inputWrapper.appendChild(micBtn);
+                }
             }
 
             let isRecording = false;
@@ -871,7 +869,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (finalTranscript) {
                     inputField.value = (inputField.value ? inputField.value + " " : "") + finalTranscript;
                     inputField.style.height = "auto";
-                    inputField.style.height = Math.min(inputField.scrollHeight, 128) + "px";
+                    inputField.style.height = Math.min(inputField.scrollHeight, 140) + "px";
                 }
             };
 
