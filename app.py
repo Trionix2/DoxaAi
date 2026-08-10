@@ -32,6 +32,10 @@ EMAILJS_PRIVATE_KEY = os.environ.get("EMAILJS_PRIVATE_KEY", "")
 
 
 # --- WEB PAGE ROUTES ---
+@app.route('/manifest.json')
+def serve_manifest():
+    return send_from_directory('.', 'manifest.json')
+
 @app.route("/")
 def welcome_page():
     """Root route: First entry point showing welcome.html for new users."""
