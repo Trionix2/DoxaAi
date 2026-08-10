@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const sidebarOverlay = document.getElementById("sidebar-overlay");
     const hubSpinner = document.getElementById("hub-spinner");
 
-    // Enforce smooth structural overflow properties and flex alignment on chat stream
+    // Enforce smooth structural overflow properties and flex alignment on chat stream (Starts at top)
     if (chatStream) {
         chatStream.style.overflowY = "auto";
         chatStream.style.overflowX = "hidden";

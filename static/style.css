@@ -7,6 +7,33 @@ body {
     padding: 0;
 }
 
+/* Fix mobile viewport overflow & prevent outer page scrolling clipping */
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+/* Ensure main layouts fit the dynamic device height cleanly */
+.flex.flex-col.h-screen, 
+main {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Fix input container (red arrow area) in a secure position preventing cutoffs */
+.input-area-container, 
+footer {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background-color: #131314;
+    padding-bottom: env(safe-area-inset-bottom, 12px);
+}
+
 /* Smooth Fade and Slide Animations for Chat Bubbles & Elements */
 @keyframes fadeInSlide {
     from {
@@ -84,6 +111,15 @@ body {
 .sidebar-scroll {
     -ms-overflow-style: none !important;  
     scrollbar-width: none !important;  
+}
+
+/* Centered friendlier welcome subtext fix (Green Arrow Area) */
+#welcome-container p,
+.welcome-subtext {
+    text-align: center !important;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 280px;
 }
 
 /* Gemini-style Markdown Typography & Spacing Matching Screenshot */
