@@ -31,14 +31,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const hubSpinner = document.getElementById("hub-spinner");
 
     // Enforce smooth structural overflow properties and flex alignment on chat stream
-// Enforce smooth structural overflow properties and flex alignment on chat stream
     if (chatStream) {
         chatStream.style.overflowY = "auto";
         chatStream.style.overflowX = "hidden";
         chatStream.style.display = "flex";
         chatStream.style.flexDirection = "column";
-        chatStream.style.justifyContent = "center"; // Centered vertically until messages fill it up
-    
+        chatStream.style.justifyContent = "center"; 
+        chatStream.style.alignItems = "center";
+        chatStream.style.paddingBottom = "120px"; 
+    }
+
+    // Fix welcome container centering matching Gemini's layout
+    if (welcomeContainer) {
+        welcomeContainer.style.display = "flex";
+        welcomeContainer.style.flexDirection = "column";
+        welcomeContainer.style.alignItems = "center";
+        welcomeContainer.style.justifyContent = "center";
+        welcomeContainer.style.width = "100%";
+        welcomeContainer.style.maxWidth = "650px";
+        welcomeContainer.style.margin = "auto";
+        welcomeContainer.style.padding = "0 20px";
     }
 
     // ==========================================
@@ -82,6 +94,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputWrapperContainer = inputField ? inputField.closest(".bg-\\[\\#1e1f20\\]") : null;
     let previewContainer = null;
     if (inputWrapperContainer) {
+        inputWrapperContainer.style.margin = "0 auto 16px auto";
+        inputWrapperContainer.style.width = "100%";
+        inputWrapperContainer.style.maxWidth = "720px";
+        
         previewContainer = document.createElement("div");
         previewContainer.className = "flex flex-wrap gap-2 px-2 pt-1 pb-2 hidden";
         inputWrapperContainer.insertBefore(previewContainer, inputWrapperContainer.firstChild);
@@ -195,6 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     chatStream.innerHTML = "";
                     chatStream.classList.add("hidden");
                     chatStream.style.opacity = "1";
+                    chatStream.style.justifyContent = "center";
                 }, 200);
             }
             if (welcomeContainer) {
@@ -285,10 +302,14 @@ document.addEventListener("DOMContentLoaded", () => {
             setTimeout(() => {
                 welcomeContainer.classList.add("hidden");
                 welcomeContainer.style.opacity = "1";
-                if (chatStream) chatStream.classList.remove("hidden");
+                if (chatStream) {
+                    chatStream.classList.remove("hidden");
+                    chatStream.style.justifyContent = "flex-start";
+                }
             }, 200);
         } else if (chatStream) {
             chatStream.classList.remove("hidden");
+            chatStream.style.justifyContent = "flex-start";
         }
 
         if (messageIdToReplace) {
@@ -425,12 +446,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!chatStream) return;
         const msgDiv = document.createElement("div");
         msgDiv.id = msgId;
-        msgDiv.className = "animate-fade-in group relative mb-6 w-full shrink-0";
+        msgDiv.className = "animate-fade-in group relative mb-6 w-full max-w-3xl mx-auto px-4 shrink-0";
 
         if (sender === "user") {
             msgDiv.innerHTML = `
                 <div class="flex flex-col items-end w-full">
-                    <div class="bg-[#282a2c] text-slate-100 px-4 py-3 rounded-2xl max-w-[85%] md:max-w-xl text-sm shadow-sm leading-relaxed">
+                    <div class="bg-[#282a2c] text-slate-100 px-4 py-3 rounded-2xl max-w-[85%] md:max-w-xl text-sm shadow-sm leading-relaxed ml-auto">
                         ${escapeHTML(text)}
                     </div>
                     <div class="flex items-center gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pr-1">
@@ -457,7 +478,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 : escapeHTML(text);
 
             msgDiv.innerHTML = `
-                <div class="flex items-start gap-3 w-full">
+                <div class="flex items-start gap-3.5 w-full">
                     <div class="text-purple-400 text-base mt-1 shrink-0"><i class="fa-solid fa-circle-nodes"></i></div>
                     <div class="flex-1 space-y-2 overflow-hidden">
                         <div class="text-slate-200 py-1 max-w-full text-sm leading-relaxed markdown-body">
@@ -491,7 +512,12 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
         chatStream.appendChild(msgDiv);
-        chatStream.scrollTop = chatStream.scrollHeight;
+        
+        // Only auto-scroll to bottom if user is already near the bottom (allows scrolling up freely)
+        const isNearBottom = chatStream.scrollHeight - chatStream.scrollTop - chatStream.clientHeight < 150;
+        if (isNearBottom || sender === "user") {
+            chatStream.scrollTop = chatStream.scrollHeight;
+        }
     }
 
     function copyMessageText(text, btnElement) {
@@ -557,9 +583,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const id = "loading-" + Date.now();
         const loadDiv = document.createElement("div");
         loadDiv.id = id;
-        loadDiv.className = "animate-fade-in w-full mb-4 shrink-0";
+        loadDiv.className = "animate-fade-in w-full max-w-3xl mx-auto px-4 mb-4 shrink-0";
         loadDiv.innerHTML = `
-            <div class="flex items-start gap-3 w-full">
+            <div class="flex items-start gap-3.5 w-full">
                 <div class="text-purple-400 text-base mt-1"><i class="fa-solid fa-circle-nodes"></i></div>
                 <div class="flex items-center gap-1.5 py-2">
                     <div class="w-1.5 h-1.5 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full animate-random-drift-1"></div>
@@ -652,6 +678,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (welcomeContainer) welcomeContainer.classList.add("hidden");
                 if (chatStream) {
                     chatStream.classList.remove("hidden");
+                    chatStream.style.justifyContent = "flex-start";
                     chatStream.innerHTML = "";
                 }
                 appendMessage(item.query, "user", (item.chat_id || item.id) + "_u");
